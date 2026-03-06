@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BrandIdentity {
+  id             String    @id @default(uuid())
+  name           String
+  primaryColor   String
+  secondaryColor String
+  logo           String?
+  fontFamily     String
+  style          String    // 'professional' | 'casual' | 'bold' | 'elegant'
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  
+  profiles       Profile[]
+  
+  @@map("brand_identities")
+}
+
+model Profile {
+  id              String         @id @default(uuid())
+  name            String
+  title           String
+  bio             String         @default("")
+  avatar          String?
+  brandIdentityId String
+  brandIdentity   BrandIdentity  @relation(fields: [brandIdentityId], references: [id], onDelete: Cascade)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  projects        VideoProject[]
+  
+  @@map("profiles")
+}
+
+model VideoProject {
+  id              String         @id @default(uuid())
+  profileId       String
+  profile         Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  sourceVideoUrl  String
+  duration        Float          // in seconds
+  status          String         @default("draft") // 'draft' | 'processing' | 'ready' | 'exported'
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  segments        VideoSegment[]
+  motionElements  MotionElement[]
+  exportJobs      ExportJob[]
+  
+  @@index([profileId])
+  
+  @@map("video_projects")
+}
+
+model VideoSegment {
+  id          String       @id @default(uuid())
+  projectId   String
+  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  startTime   Float        // in seconds
+  endTime     Float        // in seconds
+  order       Int
+  
+  motionElements MotionElement[]
+  
+  @@index([projectId])
+  @@map("video_segments")
+}
+
+model MotionElement {
+  id          String       @id @default(uuid())
+  segmentId   String
+  segment     VideoSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  projectId   String
+  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type        String       // 'title' | 'subtitle' | 'graphic' | 'overlay'
+  content     String
+  positionX   Float        // X position (0-100 percentage)
+  positionY   Float        // Y position (0-100 percentage)
+  fontSize    Float?
+  color       String?
+  fontFamily  String?
+  animation   String?
+  opacity     Float?       @default(1.0)
+  startTime   Float        // relative to segment in seconds
+  duration    Float        // in seconds
+  
+  @@map("motion_elements")
+}
+
+model ExportJob {
+  id          String       @id @default(uuid())
+  projectId   String
+  project     VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  platform    String       // 'reels' | 'tiktok' | 'shorts' | 'linkedin'
+  status      String       @default("queued") // 'queued' | 'processing' | 'completed' | 'failed'
+  outputUrl   String?
+  error       String?
+  createdAt   DateTime     @default(now())
+  completedAt DateTime?
+  
+  @@index([projectId])
+  @@index([status])
+  @@map("export_jobs")
+}
+

@@ -1,0 +1,22 @@
+{
+  "name": "mindall-video-editor",
+  "version": "1.0.0",
+  "description": "MindAll Consulting - Plateforme de montage vidéo et branding personnel",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint"
+  },
+  "devDependencies": {
+    "turbo": "^1.10.16"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
